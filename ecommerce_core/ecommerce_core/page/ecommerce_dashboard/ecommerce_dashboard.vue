@@ -9,6 +9,8 @@ import { mirrorCsrfToken } from "../../../ui/island/csrf.js";
 
 // Desk hands these down and updates them in place. `route` is the URL segments
 // after the page name, and `query` its parameters (e.g. ?integration=unicommerce).
+const __ = window.__;
+
 const props = defineProps({
 	route: { type: Array, default: () => [] },
 	query: { type: Object, default: () => ({}) },
@@ -30,8 +32,8 @@ const PLATFORM_COLORS = ["bg-violet-500", "bg-green-500", "bg-cyan-500", "bg-pin
 const SECTIONS = {
 	orders: {
 		key: "orders",
-		label: "Orders",
-		searchPlaceholder: "Order ID, customer, order no…",
+		label: __("Orders"),
+		searchPlaceholder: __("Order ID, customer, order no…"),
 		filterType: "select",
 		statusOptions: [
 			"To Deliver and Bill",
@@ -43,42 +45,42 @@ const SECTIONS = {
 			"Closed",
 			"Cancelled",
 		],
-		empty: "No ecommerce orders yet.",
+		empty: __("No ecommerce orders yet."),
 	},
 	payments: {
 		key: "payments",
-		label: "Pending Payments",
-		searchPlaceholder: "Invoice or customer…",
+		label: __("Pending Payments"),
+		searchPlaceholder: __("Invoice or customer…"),
 		filterType: "select",
 		statusOptions: ["Unpaid", "Partly Paid", "Overdue", "COD Not Collected"],
-		empty: "Nothing outstanding.",
+		empty: __("Nothing outstanding."),
 	},
 	items: {
 		key: "items",
-		label: "Items & Inventory",
-		searchPlaceholder: "Item code, name or SKU…",
+		label: __("Items & Inventory"),
+		searchPlaceholder: __("Item code, name or SKU…"),
 		filterType: "chips",
 		chips: [
-			["", "All"],
-			["in", "In stock"],
-			["low", "Low stock"],
-			["out", "Out of stock"],
+			["", __("All")],
+			["in", __("In stock")],
+			["low", __("Low stock")],
+			["out", __("Out of stock")],
 		],
-		empty: "No items are mapped to a connector yet.",
+		empty: __("No items are mapped to a connector yet."),
 	},
 	logs: {
 		key: "logs",
-		label: "Sync Logs",
-		searchPlaceholder: "Log title…",
+		label: __("Sync Logs"),
+		searchPlaceholder: __("Log title…"),
 		filterType: "chips",
 		chips: [
-			["", "All"],
-			["success", "Successful"],
-			["failed", "Failed"],
-			["partial", "Partial"],
-			["queued", "Queued"],
+			["", __("All")],
+			["success", __("Successful")],
+			["failed", __("Failed")],
+			["partial", __("Partial", null, "ecommerce_core")],
+			["queued", __("Queued", null, "ecommerce_core")],
 		],
-		empty: "No sync logs found.",
+		empty: __("No sync logs found."),
 	},
 };
 
@@ -128,7 +130,7 @@ const pushStockRes = createResource({
 	url: `${API}.push_stock`,
 	resourceFetcher: frappeRequest,
 	onSuccess: (message) => {
-		pushedMessage.value = message || "Stock push queued";
+		pushedMessage.value = message || __("Stock push queued");
 		pushError.value = "";
 		loadSection("items");
 	},
@@ -142,7 +144,7 @@ const pushStockRes = createResource({
 				/* keep the raw string */
 			}
 		}
-		pushError.value = candidate || "Stock push failed";
+		pushError.value = candidate || __("Stock push failed");
 	},
 });
 
@@ -206,8 +208,8 @@ function refreshAll() {
 
 function emitActions() {
 	emit("actions", [
-		{ label: live.value ? "Pause auto-refresh" : "Resume auto-refresh", onClick: toggleLive },
-		{ label: "Refresh", onClick: refreshAll },
+		{ label: live.value ? __("Pause auto-refresh") : __("Resume auto-refresh"), onClick: toggleLive },
+		{ label: __("Refresh"), onClick: refreshAll },
 	]);
 }
 
@@ -220,7 +222,7 @@ function toggleLive() {
 let timer = null;
 
 onMounted(() => {
-	emit("title", "Ecommerce Dashboard");
+	emit("title", __("Ecommerce Dashboard"));
 	emitActions();
 	refreshAll();
 	timer = setInterval(() => {
@@ -264,18 +266,18 @@ const notices = computed(() => {
 	const selected = providers.value.find((p) => p.integration === integration.value);
 	if (selected && !selected.enabled && !selected.problem) {
 		out.push(
-			`${selected.label} is registered but switched off, so Orders and Pending Payments have no data. Items and Sync Logs still show, because they come from Ecommerce Core.`,
+			__("{0} is registered but switched off, so Orders and Pending Payments have no data. Items and Sync Logs still show, because they come from Ecommerce Core.", [selected.label]),
 		);
 	} else if (!integration.value) {
 		providers.value
 			.filter((p) => !p.enabled && !p.problem)
 			.forEach((p) =>
-				out.push(`${p.label} is switched off; its orders and payments are hidden.`),
+				out.push(__("{0} is switched off; its orders and payments are hidden.", [p.label])),
 			);
 	}
 	if (!providers.value.length) {
 		out.push(
-			"No connector has registered with the ecommerce_dashboard_providers hook yet. Stat tiles, items and sync logs still show Ecommerce Core data.",
+			__("No connector has registered with the ecommerce_dashboard_providers hook yet. Stat tiles, items and sync logs still show Ecommerce Core data."),
 		);
 	}
 	return out;
@@ -305,57 +307,52 @@ const tiles = computed(() => {
 	const alerts = (t.stock_out || 0) + (t.stock_low || 0);
 	return [
 		{
-			label: "Integrations enabled",
+			label: __("Integrations enabled"),
 			value: formatCount(t.enabled),
 			sub:
 				t.registered === t.enabled
-					? "All registered connectors are on"
-					: `${t.registered - t.enabled} switched off`,
+					? __("All registered connectors are on")
+					: __("{0} switched off", [t.registered - t.enabled]),
 			section: "orders",
 		},
 		{
-			label: "Total outstanding",
+			label: __("Total outstanding"),
 			value: main ? formatMoney(main.amount, main.currency) : formatMoney(0),
 			sub:
-				`${formatCount(pendingCount)} pending invoices` +
+				__("{0} pending invoices", [formatCount(pendingCount)]) +
 				(extra.length ? ` · + ${extra.join(", ")}` : ""),
 			section: "payments",
 			filter: "",
 		},
 		{
-			label: "Mapped items",
+			label: __("Mapped items"),
 			value: formatCount(t.mapped_items),
-			sub: "Ecommerce Item records",
+			sub: __("Ecommerce Item records"),
 			section: "items",
 			filter: "",
 		},
 		{
-			label: "Inventory syncs · last 24h",
+			label: __("Inventory syncs · last 24h"),
 			value: formatCount(t.synced_items),
-			sub: `${formatCount(
-				Math.max(t.mapped_items - t.synced_items, 0),
-			)} mapped items not synced in the last 24 hours`,
+			sub: __("{0} mapped items not synced in the last 24 hours", [formatCount(Math.max(t.mapped_items - t.synced_items, 0))]),
 			section: "items",
 			filter: "",
 		},
 		{
-			label: "Inventory alerts",
+			label: __("Inventory alerts"),
 			value: formatCount(alerts),
-			sub: t.stock_out
-				? `${t.stock_out} out-of-stock items${
-						t.stock_low ? ` · ${t.stock_low} low-stock items` : ""
-				  }`
-				: t.stock_low
-				  ? `${t.stock_low} low-stock items`
-				  : "No inventory alerts",
+			sub: [
+				t.stock_out && __("{0} out-of-stock items", [formatCount(t.stock_out)]),
+				t.stock_low && __("{0} low-stock items", [formatCount(t.stock_low)]),
+			].filter(Boolean).join(" · ") || __("No inventory alerts"),
 			tone: t.stock_out ? "warning" : "",
 			section: "items",
 			filter: t.stock_out ? "out" : "low",
 		},
 		{
-			label: "Failed syncs · 7d",
+			label: __("Failed syncs · 7d"),
 			value: formatCount(t.failed_syncs),
-			sub: t.failed_syncs ? "Click to review failed logs" : "All clear",
+			sub: t.failed_syncs ? __("Click to review failed logs") : __("All clear"),
 			tone: t.failed_syncs ? "danger" : "",
 			section: "logs",
 			filter: "failed",
@@ -364,10 +361,10 @@ const tiles = computed(() => {
 });
 
 const updatedLabel = computed(() => {
-	if (!live.value) return "Auto-refresh paused";
+	if (!live.value) return __("Auto-refresh paused");
 	const seconds = lastRefresh.value ? Math.round((Date.now() - lastRefresh.value) / 1000) : 0;
-	const updated = seconds < 5 ? "Updated just now" : `Updated ${seconds}s ago`;
-	return `${updated} · next in ${countdown.value}s`;
+	const updated = seconds < 5 ? __("Updated just now") : __("Updated {0}s ago", [seconds]);
+	return __("{0} · next in {1}s", [updated, countdown.value]);
 });
 
 // ----- section helpers -----
@@ -395,44 +392,44 @@ function detailColumns(key) {
 }
 
 const ORDERS_BASE_COLUMNS = [
-	{ key: "order", label: "Order", kind: "order" },
-	{ key: "platform", label: "Platform", kind: "platform" },
-	{ key: "customer", label: "Customer", kind: "customer" },
-	{ key: "amount", label: "Amount", kind: "amount" },
-	{ key: "status", label: "Status", kind: "status" },
+	{ key: "order", label: __("Order", null, "ecommerce_core"), kind: "order" },
+	{ key: "platform", label: __("Platform"), kind: "platform" },
+	{ key: "customer", label: __("Customer"), kind: "customer" },
+	{ key: "amount", label: __("Amount"), kind: "amount" },
+	{ key: "status", label: __("Status"), kind: "status" },
 ];
 const ORDERS_TAIL_COLUMNS = [
-	{ key: "invoice", label: "Invoice", kind: "invoice" },
-	{ key: "created", label: "Created on", kind: "created" },
+	{ key: "invoice", label: __("Invoice"), kind: "invoice" },
+	{ key: "created", label: __("Created on"), kind: "created" },
 ];
 const PAYMENTS_BASE_COLUMNS = [
-	{ key: "invoice", label: "Invoice", kind: "payment-invoice" },
-	{ key: "party", label: "Customer", kind: "party" },
-	{ key: "outstanding", label: "Outstanding", kind: "amount" },
+	{ key: "invoice", label: __("Invoice"), kind: "payment-invoice" },
+	{ key: "party", label: __("Customer"), kind: "party" },
+	{ key: "outstanding", label: __("Outstanding", null, "ecommerce_core"), kind: "amount" },
 ];
 const PAYMENTS_TAIL_COLUMNS = [
-	{ key: "status", label: "Status", kind: "status" },
-	{ key: "created", label: "Created on", kind: "created" },
+	{ key: "status", label: __("Status"), kind: "status" },
+	{ key: "created", label: __("Created on"), kind: "created" },
 ];
 const ITEMS_BASE_COLUMNS = [
-	{ key: "item", label: "Item", kind: "item" },
-	{ key: "platform", label: "Platform", kind: "platform" },
+	{ key: "item", label: __("Item"), kind: "item" },
+	{ key: "platform", label: __("Platform"), kind: "platform" },
 	{ key: "sku", label: "SKU", kind: "sku" },
 ];
 const ITEMS_TAIL_COLUMNS = [
-	{ key: "actual", label: "On hand", kind: "qty", tone: "text-blue-700" },
-	{ key: "reserved", label: "Reserved for orders", kind: "qty", tone: "text-orange-700" },
-	{ key: "available", label: "Available to sell", kind: "qty" },
-	{ key: "stock", label: "Inventory status", kind: "stock" },
-	{ key: "synced", label: "Last inventory sync", kind: "synced" },
+	{ key: "actual", label: __("On hand"), kind: "qty", tone: "text-blue-700" },
+	{ key: "reserved", label: __("Reserved for orders"), kind: "qty", tone: "text-orange-700" },
+	{ key: "available", label: __("Available to sell"), kind: "qty" },
+	{ key: "stock", label: __("Inventory status"), kind: "stock" },
+	{ key: "synced", label: __("Last inventory sync"), kind: "synced" },
 	{ key: "push", label: "", kind: "push" },
 ];
 const LOGS_BASE_COLUMNS = [
-	{ key: "title", label: "Title", kind: "log-title" },
-	{ key: "status", label: "Status", kind: "log-status" },
-	{ key: "integration", label: "Integration", kind: "platform" },
+	{ key: "title", label: __("Title"), kind: "log-title" },
+	{ key: "status", label: __("Status"), kind: "log-status" },
+	{ key: "integration", label: __("Integration"), kind: "platform" },
 ];
-const LOGS_TAIL_COLUMNS = [{ key: "modified", label: "Updated on", kind: "created" }];
+const LOGS_TAIL_COLUMNS = [{ key: "modified", label: __("Updated on"), kind: "created" }];
 
 function sectionColumns(key) {
 	const columns = {
@@ -446,9 +443,9 @@ function sectionColumns(key) {
 
 function sectionCountLabel(key) {
 	const total = sectionCount(key);
-	if (key === "payments") return `${formatCount(total)} outstanding`;
-	if (key === "items") return `${formatCount(sectionData(key).counts?.all || total)} mapped`;
-	if (key === "logs") return `${formatCount(sectionData(key).counts?.all || total)} jobs`;
+	if (key === "payments") return __("{0} outstanding", [formatCount(total)]);
+	if (key === "items") return __("{0} mapped", [formatCount(sectionData(key).counts?.all || total)]);
+	if (key === "logs") return __("{0} jobs", [formatCount(sectionData(key).counts?.all || total)]);
 	return formatCount(total);
 }
 
@@ -508,9 +505,7 @@ function pageRange(key) {
 	if (!total) return "";
 	const pageSize = SECTIONS[key].pageSize || 10;
 	const start = (sectionState[key].page - 1) * pageSize;
-	return `${formatCount(start + 1)}–${formatCount(
-		Math.min(start + pageSize, total),
-	)} of ${formatCount(total)}`;
+	return __("{0}–{1} of {2}", [formatCount(start + 1), formatCount(Math.min(start + pageSize, total)), formatCount(total)]);
 }
 
 function tileClick(tile) {
@@ -525,12 +520,12 @@ function tileClick(tile) {
 function emptyText(key) {
 	const data = sectionData(key);
 	if ((data.unsupported || []).length && !data.total) {
-		return `${data.unsupported.join(", ")} does not provide data for this widget.`;
+		return __("{0} does not provide data for this widget.", [data.unsupported.join(", ")]);
 	}
 	const state = sectionState[key];
-	if (state.search) return `Nothing matches “${state.search}”.`;
-	if (state.status) return "Nothing with this status.";
-	if (Object.values(state.filters || {}).some(Boolean)) return "Nothing with this filter.";
+	if (state.search) return __("Nothing matches “{0}”.", [state.search]);
+	if (state.status) return __("Nothing with this status.");
+	if (Object.values(state.filters || {}).some(Boolean)) return __("Nothing with this filter.");
 	return SECTIONS[key].empty;
 }
 
@@ -544,9 +539,9 @@ function extraFilterValue(key, filterKey) {
 
 function statusOptions(key) {
 	const config = SECTIONS[key];
-	const options = [{ value: "", label: "All statuses" }];
+	const options = [{ value: "", label: __("All statuses") }];
 	(config.statusOptions || []).forEach((option) =>
-		options.push({ value: option, label: option }),
+		options.push({ value: option, label: __(option, null, "ecommerce_core") }),
 	);
 	return options;
 }
@@ -570,10 +565,10 @@ const LOG_STATUS_THEMES = {
 	Queued: "blue",
 };
 const STOCK_LABELS = {
-	in: "Available for sale",
-	low: "Low stock — reorder soon",
-	out: "Out of stock",
-	na: "Inventory not tracked",
+	in: __("Available for sale"),
+	low: __("Low stock — reorder soon"),
+	out: __("Out of stock"),
+	na: __("Inventory not tracked"),
 };
 const STOCK_TEXT = {
 	in: "text-green-700",
@@ -583,7 +578,7 @@ const STOCK_TEXT = {
 };
 const STOCK_BAR = { in: "bg-green-500", low: "bg-amber-500", out: "bg-red-500" };
 
-function formatDateTime(value, emptyLabel = "Not available") {
+function formatDateTime(value, emptyLabel = __("Not available", null, "ecommerce_core")) {
 	if (!value || String(value).startsWith("1970-01-01")) return emptyLabel;
 	const date = new Date(String(value).replace(" ", "T"));
 	if (Number.isNaN(date.getTime())) return emptyLabel;
@@ -629,10 +624,10 @@ function pushStock(name) {
 	<div class="h-full overflow-y-auto">
 		<div class="mx-auto flex max-w-10xl flex-col gap-5 p-5">
 			<!-- integration tabs -->
-			<nav class="flex flex-wrap items-center gap-2" aria-label="Integrations">
+			<nav class="flex flex-wrap items-center gap-2" :aria-label="__('Integrations', null, 'ecommerce_core')">
 				<button
 					v-for="tab in [
-						{ integration: '', label: 'All Integrations', enabled: true },
+						{ integration: '', label: __('All Integrations'), enabled: true },
 						...providers,
 					]"
 					:key="tab.integration"
@@ -664,7 +659,7 @@ function pushStock(name) {
 							integration === tab.integration ? 'text-gray-300' : 'text-ink-gray-5'
 						"
 					>
-						off
+						{{ __("off") }}
 					</span>
 				</button>
 			</nav>
@@ -704,7 +699,7 @@ function pushStock(name) {
 			<!-- section tabs -->
 			<nav
 				class="flex flex-wrap gap-2 rounded-lg bg-surface-gray-2 p-1"
-				aria-label="Dashboard sections"
+				:aria-label="__('Dashboard sections')"
 			>
 				<button
 					v-for="(config, key) in SECTIONS"
@@ -760,8 +755,8 @@ function pushStock(name) {
 							<Select
 								:model-value="extraFilterValue(key, filter.key)"
 								:options="[
-									{ value: '', label: `All ${filter.label}` },
-									...filter.options.map(([v, l]) => ({ value: v, label: l })),
+									{ value: '', label: __('All {0}', [filter.label]) },
+									...filter.options.map(([v, l]) => ({ value: v, label: __(l) })),
 								]"
 								class="w-44"
 								@update:model-value="(value) => setFilter(key, filter.key, value)"
@@ -901,7 +896,7 @@ function pushStock(name) {
 											v-if="row.total"
 											class="block text-xs text-ink-gray-5"
 										>
-											of {{ formatMoney(row.total, row.currency) }}
+											{{ __("of {0}", [formatMoney(row.total, row.currency)]) }}
 										</span>
 									</div>
 									<!-- status pill -->
@@ -928,7 +923,7 @@ function pushStock(name) {
 											}"
 										>
 										</span>
-										{{ row.status }}
+										{{ __(row.status, null, "ecommerce_core") }}
 									</span>
 									<!-- invoice link -->
 									<template v-else-if="col.kind === 'invoice'">
@@ -939,7 +934,7 @@ function pushStock(name) {
 										>
 											{{ row.invoice }}
 										</a>
-										<span v-else class="text-ink-gray-5">Not billed</span>
+										<span v-else class="text-ink-gray-5">{{ __("Not billed") }}</span>
 									</template>
 									<!-- created / updated -->
 									<span
@@ -1003,7 +998,7 @@ function pushStock(name) {
 												{{ STOCK_LABELS[row.stock_status] }}
 											</span>
 											<span v-if="row.reorder_level" class="text-ink-gray-5">
-												Reorder at {{ formatQty(row.reorder_level) }}
+												{{ __("Reorder at {0}", [formatQty(row.reorder_level)]) }}
 											</span>
 										</div>
 										<div
@@ -1021,7 +1016,7 @@ function pushStock(name) {
 										class="whitespace-nowrap text-xs text-ink-gray-5"
 									>
 										{{
-											formatDateTime(row.inventory_synced_on, "Never synced")
+											formatDateTime(row.inventory_synced_on, __("Never synced"))
 										}}
 									</span>
 									<div v-else-if="col.kind === 'push'">
@@ -1029,7 +1024,7 @@ function pushStock(name) {
 											v-if="row.can_push"
 											size="xs"
 											variant="outline"
-											label="Push stock"
+											:label="__('Push stock')"
 											:loading="pushingItem === row.name"
 											@click="pushStock(row.name)"
 										/>
@@ -1060,7 +1055,7 @@ function pushStock(name) {
 												!LOG_STATUS_THEMES[row.status],
 										}"
 									>
-										{{ row.status || "Unknown" }}
+										{{ __(row.status || "Unknown", null, "ecommerce_core") }}
 									</span>
 									<span v-else>{{ row[col.key] }}</span>
 								</td>

@@ -3,6 +3,8 @@ import { computed } from "vue";
 import { Button, Badge } from "frappe-ui";
 import { doctypeRoute, formLink } from "../../../../ui/island/desk_links.js";
 
+const __ = window.__;
+
 const props = defineProps({
 	provider: { type: Object, required: true },
 	account: { type: Object, default: null },
@@ -30,23 +32,23 @@ function openSettings() {
 <template>
 	<div class="rounded-6 border border-outline-gray-1 bg-surface-base p-4">
 		<div class="flex items-center justify-between">
-			<h3 class="text-sm font-medium text-ink-gray-8">Synchronization</h3>
+			<h3 class="text-sm font-medium text-ink-gray-8">{{ __("Synchronization") }}</h3>
 			<Badge
-				:label="provider?.enabled ? 'Enabled' : 'Disabled'"
+				:label="provider?.enabled ? __('Enabled') : __('Disabled', null, 'ecommerce_core')"
 				:theme="provider?.enabled ? 'green' : 'gray'"
 				variant="subtle"
 				size="sm"
 			/>
 		</div>
 		<p v-if="account" class="mt-1 text-xs text-ink-gray-5">
-			Store: {{ account.label || account.name }}
+			{{ __("Store: {0}", [account.label || account.name]) }}
 		</p>
 
 		<div class="mt-3 flex items-center gap-2">
 			<Button
 				variant="solid"
 				theme="gray"
-				label="Sync All Items"
+				:label="__('Sync All Items')"
 				icon-left="lucide-refresh-cw"
 				:loading="syncingAll"
 				:disabled="busy"
@@ -56,7 +58,7 @@ function openSettings() {
 				v-if="settingsRoute"
 				variant="ghost"
 				size="sm"
-				label="Settings"
+				:label="__('Settings')"
 				icon-left="lucide-settings"
 				@click="openSettings"
 			/>
@@ -67,19 +69,19 @@ function openSettings() {
 				<div class="text-lg font-semibold text-ink-gray-8">
 					{{ stats.provider_count ?? "—" }}
 				</div>
-				<div class="text-xs text-ink-gray-5">Products</div>
+				<div class="text-xs text-ink-gray-5">{{ __("Products", null, "ecommerce_core") }}</div>
 			</div>
 			<div class="rounded-4 bg-surface-gray-1 p-2.5">
 				<div class="text-lg font-semibold text-ink-gray-8">
 					{{ stats.mapped ?? "—" }}
 				</div>
-				<div class="text-xs text-ink-gray-5">Mapped</div>
+				<div class="text-xs text-ink-gray-5">{{ __("Mapped") }}</div>
 			</div>
 			<div class="rounded-4 bg-surface-gray-1 p-2.5">
 				<div class="text-lg font-semibold text-ink-gray-8">
 					{{ stats.synced ?? "—" }}
 				</div>
-				<div class="text-xs text-ink-gray-5">Synced</div>
+				<div class="text-xs text-ink-gray-5">{{ __("Synced") }}</div>
 			</div>
 		</div>
 	</div>

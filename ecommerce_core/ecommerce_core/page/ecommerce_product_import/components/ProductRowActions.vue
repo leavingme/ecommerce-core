@@ -4,6 +4,8 @@ import { Button, Dialog, Tooltip } from "frappe-ui";
 import { formLink } from "../../../../ui/island/desk_links.js";
 import StatusBadge from "./StatusBadge.vue";
 
+const __ = window.__;
+
 const props = defineProps({
 	product: { type: Object, required: true },
 	syncing: { type: Boolean, default: false },
@@ -37,7 +39,7 @@ function openItem() {
 			v-if="variantNames.length"
 			variant="ghost"
 			size="xs"
-			:label="`${variants.length} variant${variants.length > 1 ? 's' : ''}`"
+			:label="__(variants.length > 1 ? '{0} variants' : '{0} variant', [variants.length])"
 			@click="showVariants = true"
 		/>
 		<Tooltip v-if="product.erpnext_item_code" :text="product.erpnext_item_code">
@@ -47,12 +49,12 @@ function openItem() {
 			size="xs"
 			:variant="isSynced ? 'subtle' : 'solid'"
 			theme="gray"
-			:label="isSynced ? 'Re-sync' : 'Sync'"
+			:label="isSynced ? __('Re-sync') : __('Sync')"
 			:loading="syncing"
 			:disabled="busy"
 			@click="$emit('sync', product)"
 		/>
-		<Dialog v-model="showVariants" :title="`Variants (${variantNames.length})`">
+		<Dialog v-model="showVariants" :title="__('Variants ({0})', [variantNames.length])">
 			<ul class="max-h-72 space-y-1.5 overflow-y-auto text-p-sm text-ink-gray-7">
 				<li
 					v-for="name in variantNames"

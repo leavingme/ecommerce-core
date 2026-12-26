@@ -559,17 +559,17 @@ def _sync_single_product(
 		result = provider.adapter.sync_product(product_id, **_account_kwargs(account))
 		action = result.get("action") if isinstance(result, dict) else None
 		item_code = result.get("item_code") if isinstance(result, dict) else None
-		suffix = f" (Item: {item_code})" if item_code else ""
+		suffix = " " + _("(Item: {0})").format(item_code) if item_code else ""
 
 		if action == "created":
 			counts["created"] += 1
-			publisher.throttled(f"✓ {label} — created{suffix}")
+			publisher.throttled(_("✓ {0} — created{1}").format(label, suffix))
 		elif action == "updated":
 			counts["updated"] += 1
-			publisher.throttled(f"✓ {label} — updated{suffix}")
+			publisher.throttled(_("✓ {0} — updated{1}").format(label, suffix))
 		else:
 			counts["skipped"] += 1
-			publisher.throttled(f"– {label} — skipped")
+			publisher.throttled(_("– {0} — skipped").format(label))
 		frappe.db.release_savepoint(savepoint)
 	except Exception as exc:
 		frappe.db.rollback(save_point=savepoint)

@@ -26,6 +26,8 @@ import SyncPanel from "./components/SyncPanel.vue";
 
 // Desk hands these down and updates them in place. `route` is the URL segments
 // after the page name, and `query` its parameters (e.g. ?integration=shopify).
+const __ = window.__;
+
 const props = defineProps({
 	route: { type: Array, default: () => [] },
 	query: { type: Object, default: () => ({}) },
@@ -41,9 +43,9 @@ const API = "ecommerce_core.product_import.api";
 
 const PAGE_SIZES = [20, 50, 100, 500, 2500];
 const FILTER_OPTIONS = [
-	{ value: "", label: "All" },
-	{ value: "synced", label: "Synced" },
-	{ value: "unsynced", label: "Not Synced" },
+	{ value: "", label: __("All") },
+	{ value: "synced", label: __("Synced") },
+	{ value: "unsynced", label: __("Not Synced") },
 ];
 
 // ---------------------------------------------------------------- resources
@@ -106,7 +108,7 @@ const currentProvider = computed(
 	() => providers.value.find((p) => p.integration === integration.value) || null,
 );
 const providerOptions = computed(() => [
-	{ label: "All Integrations", value: "" },
+	{ label: __("All Integrations"), value: "" },
 	...providers.value.map((p) => ({ label: p.label, value: p.integration })),
 ]);
 
@@ -180,12 +182,12 @@ const listError = ref("");
 const canGoPrev = computed(() => pageIndex.value > 0);
 const canGoNext = computed(() => Boolean(nextCursor.value) && !listLoading.value);
 const pageLabel = computed(() => {
-	if (!rows.value.length) return "No products";
+	if (!rows.value.length) return __("No products");
 	const start = pageIndex.value * Number(pageSize.value) + 1;
 	const end = start + rows.value.length - 1;
 	return rowsTotal.value
-		? `${start} – ${end} of ${rowsTotal.value}`
-		: `Page ${pageIndex.value + 1} (${start} – ${end})`;
+		? __("{0} – {1} of {2}", [start, end, rowsTotal.value])
+		: __("Page {0} ({1} – {2})", [pageIndex.value + 1, start, end]);
 });
 
 // Keep scanning (bounded) while a status filter finds no matches on this page.
@@ -227,7 +229,7 @@ async function fetchRows(hop = 0) {
 			throw new Error(
 				message ||
 					body?.exception ||
-					`Request failed (${response.status} ${response.statusText})`,
+					__("Request failed ({0} {1})", [response.status, response.statusText]),
 			);
 		}
 		// A newer request for another integration/account owns the list now.
@@ -391,8 +393,8 @@ function onProgressDone() {
 		fetchStats();
 		fetchSyncStatus();
 		if (progressLines.some((l) => l.error))
-			toast.warning("Synchronization finished with errors");
-		else toast.success("Synchronization completed");
+			toast.warning(__("Synchronization finished with errors"));
+		else toast.success(__("Synchronization completed"));
 	}
 }
 
@@ -459,13 +461,13 @@ async function fetchSyncStatus() {
 			progressTarget = null;
 			stopStatusPoll();
 			progressLines.push({
-				text: "Sync finished. If no progress was shown, check the Integration Log for the result.",
+				text: __("Sync finished. If no progress was shown, check the Integration Log for the result."),
 				error: false,
 				done: true,
 			});
 			fetchRows();
 			fetchStats();
-			toast.success("Synchronization finished");
+			toast.success(__("Synchronization finished"));
 		}
 		return status;
 	} catch (err) {
@@ -475,7 +477,7 @@ async function fetchSyncStatus() {
 
 function handleBulkQueued(result, target) {
 	if (!result || result.status === "Busy") {
-		toast.warning(result?.message || "A product sync is already running.");
+		toast.warning(result?.message || __("A product sync is already running."));
 		return;
 	}
 	busy.value = true;
@@ -510,7 +512,7 @@ async function syncAllItems() {
 
 async function syncSelected() {
 	if (!selection.value.length) return;
-	// Group the selection by each row's own integration so "All Integrations"
+	// Group the selection by each row's own integration so __("All Integrations")
 	// mode can sync across providers (the API takes one integration per call).
 	// Labels are kept per integration too: product IDs are only unique within
 	// one provider, so a shared map would let one provider's label overwrite another's.
@@ -547,9 +549,7 @@ async function syncSelected() {
 			if (!result || result.status === "Busy") {
 				toast.warning(
 					result?.message ||
-						`A product sync is already running for ${target}${
-							storeLabel ? ` (${storeLabel})` : ""
-						}.`,
+						__("A product sync is already running for {0}.", [storeLabel ? `${target} (${storeLabel})` : target]),
 				);
 				continue;
 			}
@@ -578,9 +578,9 @@ async function syncSingle(product) {
 			product_id: product.id,
 		});
 		if (result?.ok) {
-			toast.success(`Synced ${product.name || product.id}`);
+			toast.success(__("Synced {0}", [product.name || product.id]));
 		} else {
-			toast.error(result?.error || `Could not sync ${product.name || product.id}`);
+			toast.error(result?.error || __("Could not sync {0}", [product.name || product.id]));
 		}
 		fetchRows();
 		fetchStats();
@@ -594,11 +594,11 @@ async function syncSingle(product) {
 // ---------------------------------------------------------------- lifecycle
 
 function emitActions() {
-	emit("actions", [{ label: "Refresh", onClick: resetAndFetch }]);
+	emit("actions", [{ label: __("Refresh"), onClick: resetAndFetch }]);
 }
 
 onMounted(() => {
-	emit("title", "Ecommerce Product Import");
+	emit("title", __("Ecommerce Product Import"));
 	emitActions();
 	providersResource.submit().catch(() => {});
 	diagnosticsResource.submit().catch(() => {});
@@ -614,7 +614,7 @@ onBeforeUnmount(() => {
 
 function errMessage(err) {
 	if (typeof err === "string") return err;
-	return err?.messages?.[0] || err?.message || err?.exc || "Something went wrong";
+	return err?.messages?.[0] || err?.message || err?.exc || __("Something went wrong");
 }
 
 // ---------------------------------------------------------------- list config
@@ -630,12 +630,12 @@ const allSelected = computed(
 function toggleAll(e) {
 	selection.value = e.target.checked ? rows.value.slice(0, 100).map(rowKey) : [];
 	if (e.target.checked && rows.value.length > 100)
-		toast.warning("Selected the first 100 products (the maximum per sync).");
+		toast.warning(__("Selected the first 100 products (the maximum per sync)."));
 }
 
 const listColumns = computed(() => {
-	const header = ["S.No", "Product", "SKU", "Status", ""];
-	return integration.value ? header : ["S.No", "Integration", "Product", "SKU", "Status", ""];
+	const header = [__("S.No"), __("Product", null, "ecommerce_core"), "SKU", __("Status"), ""];
+	return integration.value ? header : [__("S.No"), __("Integration"), __("Product", null, "ecommerce_core"), "SKU", __("Status"), ""];
 });
 </script>
 
@@ -646,12 +646,12 @@ const listColumns = computed(() => {
 			<!-- Header -->
 			<div class="flex items-center justify-between gap-3">
 				<p class="text-p-sm text-ink-gray-5">
-					Sync provider products into ERPNext Items and Ecommerce Item mappings.
+					{{ __("Sync provider products into ERPNext Items and Ecommerce Item mappings.") }}
 				</p>
 				<Button
 					variant="solid"
 					theme="gray"
-					label="Sync Selected"
+					:label="__('Sync Selected')"
 					icon-left="lucide-cloud-upload"
 					:disabled="!selection.length || busy"
 					:loading="syncSelectedResource.loading"
@@ -661,7 +661,7 @@ const listColumns = computed(() => {
 
 			<!-- Diagnostics: providers rejected at load time -->
 			<NoticeBanner v-if="diagnosticsResource.data && diagnosticsResource.data.length">
-				<span class="font-medium">Ignored integrations:</span>
+				<span class="font-medium">{{ __("Ignored integrations:") }}</span>
 				{{
 					diagnosticsResource.data
 						.map((d) => `${d.integration} (${d.reason})`)
@@ -671,7 +671,7 @@ const listColumns = computed(() => {
 
 			<!-- Merged-mode provider errors -->
 			<NoticeBanner v-if="mergedErrors.length" tone="danger">
-				<span class="font-medium">Some integrations could not be listed:</span>
+				<span class="font-medium">{{ __("Some integrations could not be listed:") }}</span>
 				{{ mergedErrors.map((e) => `${e.label}: ${e.error}`).join("; ") }}
 			</NoticeBanner>
 
@@ -701,14 +701,14 @@ const listColumns = computed(() => {
 							</div>
 							<Badge
 								v-else-if="integration && accountOptions.length === 1"
-								:label="`Store: ${accountLabel}`"
+								:label="__('Store: {0}', [accountLabel])"
 								theme="gray"
 								variant="subtle"
 								size="sm"
 							/>
 							<Badge
 								v-if="currentProvider"
-								:label="currentProvider.enabled ? 'Enabled' : 'Disabled'"
+								:label="currentProvider.enabled ? __('Enabled') : __('Disabled', null, 'ecommerce_core')"
 								:theme="currentProvider.enabled ? 'green' : 'gray'"
 								variant="subtle"
 								size="sm"
@@ -725,7 +725,7 @@ const listColumns = computed(() => {
 							<FormControl
 								v-model="searchInput"
 								type="search"
-								placeholder="Product, SKU or ID"
+								:placeholder="__('Product, SKU or ID')"
 							/>
 						</div>
 						<TabButtons v-model="syncFilter" :options="FILTER_OPTIONS" />
@@ -734,7 +734,7 @@ const listColumns = computed(() => {
 								v-model="pageSize"
 								type="select"
 								:options="
-									PAGE_SIZES.map((s) => ({ label: `${s} / page`, value: s }))
+									PAGE_SIZES.map((s) => ({ label: __('{0} / page', [s]), value: s }))
 								"
 							/>
 						</div>
@@ -749,8 +749,8 @@ const listColumns = computed(() => {
 					<EmptyState
 						v-else-if="!rows.length"
 						icon="lucide-package-search"
-						title="No products found"
-						hint="Adjust the filters, or enable and connect an integration."
+						:title="__('No products found')"
+						:hint="__('Adjust the filters, or enable and connect an integration.')"
 					/>
 					<div v-else class="overflow-x-auto">
 						<div class="min-w-[44rem]">
@@ -856,7 +856,7 @@ const listColumns = computed(() => {
 						v-else
 						class="rounded-xl border border-outline-gray-2 bg-surface-white p-4 text-p-sm text-ink-gray-5"
 					>
-						Select an integration to run a full sync and see statistics.
+						{{ __("Select an integration to run a full sync and see statistics.") }}
 					</div>
 
 					<ProgressPanel
@@ -874,25 +874,27 @@ const listColumns = computed(() => {
 		</div>
 
 		<!-- Sync All confirmation (inline Dialog, so it portals inside the island) -->
-		<Dialog v-model="showSyncAllDialog" title="Sync all items?">
+		<Dialog v-model="showSyncAllDialog" :title="__('Sync all items?')">
 			<p class="text-p-base text-ink-gray-7">
-				Every product from {{ currentProvider?.label || integration
-				}}<template v-if="accountLabel"> ({{ accountLabel }})</template> matching the
-				current filters will be queued for synchronization.
+				{{
+                    __("Every product from {0} matching the current filters will be queued for synchronization.", [
+                        accountLabel ? `${currentProvider?.label || integration} (${accountLabel})` : currentProvider?.label || integration,
+                    ])
+                }}
 				<template v-if="currentProvider?.supports_incremental">
-					Products unchanged since their last sync are skipped.
+					{{ __("Products unchanged since their last sync are skipped.") }}
 				</template>
 			</p>
 			<FormControl
 				v-if="currentProvider?.supports_incremental"
 				v-model="forceFull"
 				type="checkbox"
-				label="Force full sync (re-sync unchanged products too)"
+				:label="__('Force full sync (re-sync unchanged products too)')"
 				class="mt-3"
 			/>
 			<template #actions>
-				<Button variant="ghost" label="Cancel" @click="showSyncAllDialog = false" />
-				<Button variant="solid" theme="gray" label="Sync All" @click="syncAllItems" />
+				<Button variant="ghost" :label="__('Cancel')" @click="showSyncAllDialog = false" />
+				<Button variant="solid" theme="gray" :label="__('Sync All')" @click="syncAllItems" />
 			</template>
 		</Dialog>
 	</div>

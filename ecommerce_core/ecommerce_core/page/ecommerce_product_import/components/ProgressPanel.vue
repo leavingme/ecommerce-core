@@ -2,6 +2,8 @@
 import { computed, nextTick, ref, watch } from "vue";
 import { Button, Progress } from "frappe-ui";
 
+const __ = window.__;
+
 const props = defineProps({
 	visible: { type: Boolean, default: false },
 	running: { type: Boolean, default: false },
@@ -28,12 +30,12 @@ watch(
 <template>
 	<div v-if="visible" class="rounded-6 border border-outline-gray-1 bg-surface-base p-4">
 		<div class="flex items-center justify-between">
-			<h3 class="text-sm font-medium text-ink-gray-8">Sync Progress</h3>
+			<h3 class="text-sm font-medium text-ink-gray-8">{{ __("Sync Progress") }}</h3>
 			<div class="flex items-center gap-2 text-xs text-ink-gray-5">
-				<span v-if="errorLines" class="text-ink-red-5">{{ errorLines }} failed</span>
+				<span v-if="errorLines" class="text-ink-red-5">{{ __("{0} failed", [errorLines]) }}</span>
 				<span v-if="running" class="flex items-center gap-1">
 					<span class="size-1.5 animate-pulse rounded-full bg-surface-amber-3" />
-					running
+					{{ __("running") }}
 				</span>
 			</div>
 		</div>
@@ -43,7 +45,7 @@ watch(
 			class="mt-3"
 			:value="progressValue"
 			size="sm"
-			:hint="running ? 'Processing…' : 'Done'"
+			:hint="running ? __('Processing…') : __('Done')"
 		/>
 
 		<div
@@ -61,7 +63,7 @@ watch(
 			>
 				{{ line.text }}
 			</div>
-			<div v-if="!lines.length" class="text-ink-gray-4">Waiting for progress…</div>
+			<div v-if="!lines.length" class="text-ink-gray-4">{{ __("Waiting for progress…") }}</div>
 		</div>
 
 		<Button
@@ -69,7 +71,7 @@ watch(
 			class="mt-2"
 			variant="ghost"
 			size="xs"
-			label="Clear log"
+			:label="__('Clear log')"
 			icon-left="lucide-eraser"
 			@click="$emit('clear')"
 		/>

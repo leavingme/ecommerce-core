@@ -1,0 +1,206 @@
+(Item: {0}),（物料：{0}）
+A product sync is already running for {0}.,{0} 已有商品同步任务正在运行。
+A product sync is already running.,已有商品同步任务正在运行。
+"Adjust the filters, or enable and connect an integration.",请调整筛选条件，或启用并连接电商渠道。
+All clear,暂无失败
+All Integrations,全部渠道
+All registered connectors are on,所有已注册渠道均已启用
+All statuses,全部状态
+All {0},全部{0}
+Another sync took over {0}; stopping this run.,另一个同步任务已接管 {0}，本次同步停止。
+Auto-refresh paused,已暂停自动刷新
+Available for sale,可售
+Available to sell,可售库存
+Bulk product sync queued,批量商品同步已加入队列
+Bulk product sync started,批量商品同步已开始
+"Bulk sync completed in {0}s (Created={1}, Updated={2}, Skipped={3}, Unchanged={5}, Failed={4})",批量同步耗时 {0} 秒（新建 {1}，更新 {2}，跳过 {3}，无变化 {5}，失败 {4}）
+Cash on delivery · order {0},货到付款 · 订单 {0}
+Clear log,清空日志
+Click to review failed logs,查看失败日志
+COD Not Collected,货到付款未收款
+Combined view lists only the newest {0} records of {1}. Pick one integration or narrow the search to go deeper.,共 {1} 条记录，汇总视图显示最新的 {0} 条。选择单个渠道或缩小搜索范围可查看更多记录。
+Core,核心功能
+Could not fetch products from {0}. Check the connection settings and that the store is reachable. ({1}),无法从 {0} 获取商品。请检查连接设置并确认店铺可访问。（{1}）
+Could not sync {0},无法同步 {0}
+Created on,创建时间
+Dashboard sections,看板栏目
+Disabled,已停用,ecommerce_core
+Due {0},到期日 {0}
+Ecommerce Core,电商核心
+Ecommerce Dashboard,电商看板
+Ecommerce Dashboard adapter failed,电商看板适配器失败
+Ecommerce Dashboard: {0}.{1} failed,电商看板：{0}.{1} 执行失败
+Ecommerce Integration Log,电商集成日志
+Ecommerce Integration Log retry failed,电商集成日志重试失败
+Ecommerce Item,电商商品映射
+Ecommerce Item already exists,电商商品映射已存在
+Ecommerce Item records,电商商品映射记录
+Ecommerce Item {0} not found,未找到电商商品映射 {0}
+Ecommerce Product Import,电商商品导入
+ERPNext Item Code,ERPNext 物料编码
+ERPNext template Item ID,ERPNext 模板物料 ID
+Every product from {0} matching the current filters will be queued for synchronization.,{0} 中符合当前筛选条件的商品都将加入同步队列。
+Failed syncs · 7d,最近 7 天同步失败
+Failure,失败,ecommerce_core
+Force full sync (re-sync unchanged products too),强制完整同步（包括没有变化的商品）
+Has Variants,有变体
+Ignored a {0} entry for {1}: {2},已忽略 {1} 的一条 {0} 配置：{2}
+Ignored integrations:,已忽略的渠道：
+In stock,有货
+Integration,集成渠道
+Integration Item Code,渠道商品编码
+Integrations,集成渠道,ecommerce_core
+Integrations enabled,已启用渠道
+Inventory alerts,库存预警
+Inventory not tracked,未跟踪库存
+Inventory status,库存状态
+Inventory Synced On,库存同步时间
+Inventory syncs · last 24h,最近 24 小时库存同步
+Invoice or customer…,发票单号或客户…
+"Item code, name or SKU…",物料编码、名称或 SKU…
+Item Data Synced On,商品资料同步时间
+Items & Inventory,商品与库存
+labels must be a map of product id to name,labels 必须是商品 ID 到商品名称的对应表
+labels must be valid JSON,labels 必须是有效的 JSON
+Last inventory sync,上次库存同步
+Log title…,日志标题…
+Low stock,库存偏低
+Low stock — reorder soon,库存偏低，建议补货
+Mapped,已映射
+Mapped items,已映射商品
+Never synced,从未同步
+"No connector has registered with the ecommerce_dashboard_providers hook yet. Stat tiles, items and sync logs still show Ecommerce Core data.",暂无已注册的电商渠道。统计、商品和同步日志仍显示电商核心中的数据。
+No ecommerce orders yet.,暂无电商订单。
+No inventory alerts,暂无库存预警
+No items are mapped to a connector yet.,暂无已映射的电商商品。
+No Product Sync provider registered for integration {0},渠道 {0} 尚未注册商品同步连接器
+No products,暂无商品
+No products found,未找到商品
+No sync logs found.,暂无同步日志。
+Not available,暂无数据,ecommerce_core
+Not billed,未开票
+Not Synced,未同步
+Nothing matches “{0}”.,没有与“{0}”匹配的记录。
+Nothing outstanding.,暂无待收款。
+Nothing with this filter.,当前筛选条件下暂无记录。
+Nothing with this status.,此状态暂无记录。
+of {0},总额 {0}
+off,未启用
+On hand,现有库存
+On Hold,已暂挂,ecommerce_core
+Order,订单,ecommerce_core
+"Order ID, customer, order no…",平台订单号、客户或 ERP 单号…
+Out of stock,缺货
+Outstanding,未收款,ecommerce_core
+Page {0} ({1} – {2}),第 {0} 页（第 {1}–{2} 条）
+Partial,部分成功,ecommerce_core
+Partial Success,部分成功
+Pause auto-refresh,暂停自动刷新
+Pending Payments,待收款
+Platform,平台
+Processing…,处理中…
+Product,商品,ecommerce_core
+Product sync failed. See the Integration Log for details.,商品同步失败，请在电商集成日志中查看详情。
+Product {0} sync failed,商品 {0} 同步失败
+"Product, SKU or ID",商品名称、SKU 或 ID
+product_id is required,缺少商品 ID
+product_ids must be a list of product ids,product_ids 必须是商品 ID 列表
+product_ids must be valid JSON,product_ids 必须是有效的 JSON
+Products,商品,ecommerce_core
+Products unchanged since their last sync are skipped.,自上次同步后没有变化的商品将被跳过。
+Push stock,推送库存
+Queued,排队中,ecommerce_core
+Re-sync,重新同步
+Reattempting to sync,正在重试同步
+Reorder at {0},补货阈值 {0}
+Request Data,请求数据
+Request failed ({0} {1}),请求失败（{0} {1}）
+Reserved for orders,订单预留量
+Response Data,响应数据
+Resume auto-refresh,恢复自动刷新
+Retried as a new product sync job.,已通过新的商品同步任务重试。
+Retry skipped: a product sync is already running. Retry again once it finishes.,已有商品同步任务正在运行，请等待该任务结束后重试。
+running,运行中
+S.No,序号
+Select an integration to run a full sync and see statistics.,选择一个渠道以运行完整同步并查看统计。
+Select at least one product to sync.,请至少选择一个要同步的商品。
+Selected product sync queued,所选商品的同步任务已加入队列
+Selected product sync started ({0} products),已开始同步所选的 {0} 个商品
+Selected the first 100 products (the maximum per sync).,已选择前 100 个商品，这是单次同步的上限。
+Shopify Account,Shopify 账户
+Some integrations could not be listed:,部分渠道的商品列表加载失败：
+Something went wrong,操作失败
+Something went wrong while syncing,同步过程中出错
+Starting synchronization...,正在开始同步…
+Stock push failed,库存推送失败
+Stock push queued,库存推送已加入队列
+Store: {0},店铺：{0}
+Successful,成功
+Sync All,全部同步
+Sync All Items,同步全部商品
+Sync all items?,同步全部商品？
+"Sync finished. If no progress was shown, check the Integration Log for the result.",同步已结束。如未显示进度，请在电商集成日志中查看结果。
+Sync Logs,同步日志
+Sync Progress,同步进度
+Sync provider products into ERPNext Items and Ecommerce Item mappings.,将渠道商品同步到 ERPNext 物料，并建立电商商品映射。
+Sync Selected,同步所选商品
+Synced,已同步
+Synced {0},已同步 {0}
+Synchronization,同步
+Synchronization completed,同步完成
+Synchronization finished,同步结束
+Synchronization finished with errors,同步结束，部分操作失败
+Tax category: '{}' can not be used in any tax templates.,税费类别“{}”无法用于任何税费模板。
+This log has no retriable product-sync payload.,此日志没有可重试的商品同步数据。
+This log has no {0} store account and there are several stores. Start the sync again from the Product Import page.,此日志缺少 {0} 店铺账号，且已配置多个店铺。请从电商商品导入页重新启动同步。
+This price list is used by integrations and should be left empty,此价格表供集成使用，请留空
+To Deliver,待出库,ecommerce_core
+To Deliver and Bill,待出库和开票,ecommerce_core
+Total outstanding,待收款总额
+Unknown dashboard section: {0},未知看板栏目：{0}
+Unknown integration,未知渠道
+Unknown sync filter: {0},未知同步筛选条件：{0}
+Unpaid,未付款,ecommerce_core
+Updated just now,刚刚更新
+Updated on,更新时间
+Updated {0}s ago,{0} 秒前更新
+Variant ID,变体 ID
+Variant Of,所属模板物料
+Variants ({0}),商品变体（{0}）
+Waiting for progress…,等待同步进度…
+You can sync at most {0} products at a time.,单次最多同步 {0} 个商品。
+{0} / page,每页 {0} 条
+{0} adapter skipped: {1},已跳过 {0} 适配器：{1}
+{0} does not provide data for this widget.,{0} 未提供此栏目的数据。
+{0} does not support pushing stock from the dashboard.,{0} 暂不支持从看板推送库存。
+{0} failed,{0} 项失败
+{0} has no valid warehouse configuration; fix it before pushing stock.,请先为 {0} 配置有效的仓库，再推送库存。
+"{0} is disabled, so this product sync cannot be retried.",{0} 已停用，无法重试此次商品同步。
+{0} is disabled.,{0} 已停用。
+{0} is disabled. Enable it in {1}.,{0} 已停用，请在 {1} 中启用。
+{0} is not an enabled {1} store account.,{0} 不是已启用的 {1} 店铺账号。
+"{0} is registered but switched off, so Orders and Pending Payments have no data. Items and Sync Logs still show, because they come from Ecommerce Core.",{0} 已注册但未启用。仍可查看电商核心提供的商品和同步日志。
+{0} is switched off; its orders and payments are hidden.,{0} 未启用，暂不显示其订单和待收款。
+{0} jobs,{0} 个任务
+{0} low-stock items,{0} 个商品库存偏低
+{0} mapped,已映射 {0} 个
+{0} mapped items not synced in the last 24 hours,最近 24 小时有 {0} 个已映射商品未同步
+{0} out-of-stock items,{0} 个商品缺货
+{0} outstanding,{0} 笔待收款
+{0} pending invoices,{0} 张发票待收款
+{0} received,已收款 {0}
+{0} switched off,{0} 个渠道未启用
+{0} unreachable,无法连接 {0}
+{0} variant,{0} 个变体
+{0} variants,{0} 个变体
+{0} · next in {1}s,{0} · {1} 秒后刷新
+{0} – {1} of {2},第 {0}–{1} 条，共 {2} 条
+{0}: no ERPNext warehouses configured; stock and pushes are paused.,{0} 尚未配置 ERPNext 仓库，库存显示和推送已暂停。
+{0}: warehouse configuration could not be read; stock and pushes are paused.,无法读取 {0} 的仓库配置，库存显示和推送已暂停。
+{0}: warehouse settings could not be read; stock and pushes are paused.,无法读取 {0} 的仓库设置，库存显示和推送已暂停。
+{0}: {1} failed. See Error Log for details.,{0} 的 {1} 执行失败，请查看错误日志。
+{0}–{1} of {2},第 {0}–{1} 条，共 {2} 条
+– {0} — skipped,– {0} · 已跳过
+… {0} more products processed,…另有 {0} 个商品已处理
+✓ {0} — created{1},✓ {0} · 已创建{1}
+✓ {0} — updated{1},✓ {0} · 已更新{1}
