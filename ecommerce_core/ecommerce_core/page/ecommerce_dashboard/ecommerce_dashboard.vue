@@ -301,10 +301,7 @@ const tiles = computed(() => {
 	const t = summary.value?.tiles;
 	if (!t) return [];
 	const channels = t.enabled_channels || [];
-	const channelDetails = channels.map(({ label, stores }) => ({
-		label,
-		value: stores.join(" · "),
-	}));
+	const channelDetails = channels.map(({ label, stores }) => ({ label, stores }));
 	const stores = t.catalog_stores || [];
 	const syncedStores = stores.filter((store) => store.catalog);
 	const completeCatalog = stores.length > 0 && stores.length === syncedStores.length;
@@ -708,8 +705,10 @@ function pushStock(name) {
 						{{ tile.value }}
 					</span>
 					<span v-if="tile.sub" class="text-sm text-ink-gray-6">{{ tile.sub }}</span>
-					<span v-for="detail in tile.details || []" :key="detail.label" class="flex flex-wrap gap-x-2 text-sm">
+					<span v-for="detail in tile.details || []" :key="detail.label" class="flex text-sm"
+						:class="detail.stores ? 'flex-col' : 'flex-wrap gap-x-2'">
 						<span class="font-medium text-ink-gray-8">{{ detail.label }}</span>
+						<span v-for="(store, index) in detail.stores" :key="index" class="text-ink-gray-6">{{ store }}</span>
 						<span v-if="detail.value" class="text-ink-gray-6">{{ detail.value }}</span>
 					</span>
 				</button>
