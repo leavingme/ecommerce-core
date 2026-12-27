@@ -868,7 +868,12 @@ def _items_rows_sql(
 		.run(as_dict=True)
 	)
 	can_push = bool(provider and provider.enabled and provider.adapter.implements("push_inventory"))
-	detail_labels = {key: dict(row.get("options") or []) for key, row in _provider_filter_options(provider).items()}
+	field_map = _provider_filter_map(provider)
+	detail_labels = {
+		field: dict(option.get("options") or [])
+		for key, option in _provider_filter_options(provider).items()
+		if (field := field_map.get(key, {}).get("Ecommerce Item"))
+	}
 	return [
 		{
 			"name": r.name,
@@ -885,7 +890,11 @@ def _items_rows_sql(
 			"inventory_synced_on": r.inventory_synced_on,
 			"can_push": can_push and bool(r.is_stock_item),
 			"details": [
-				{"key": c["key"], "label": c["label"], "value": detail_labels.get(c["key"], {}).get(r.get(c["key"]), r.get(c["key"]))}
+				{
+					"key": c["key"],
+					"label": c["label"],
+					"value": detail_labels.get(c["key"], {}).get(r.get(c["key"]), r.get(c["key"])),
+				}
 				for c in columns
 				if r.get(c["key"]) not in (None, "")
 			],
