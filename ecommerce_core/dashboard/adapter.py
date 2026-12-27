@@ -77,3 +77,7 @@ class DashboardAdapter(BaseProviderAdapter):
 	def get_item_warehouse_scopes(self) -> tuple[str, dict[str, list[str]]]:
 		"""Ecommerce Item store field and warehouses by store for stock reporting."""
 		raise NotImplementedError
+
+	def get_item_listings(self) -> dict:
+		"""Listing status, channel flag and catalog timestamp keyed by Ecommerce Item name."""
+		raise NotImplementedError

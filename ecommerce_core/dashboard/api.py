@@ -99,10 +99,20 @@ def get_summary(integration: str | None = None, filters: str | None = None) -> d
 			entry["count"] += row["count"] or 0
 
 	stock_counts = {"out": 0, "low": 0}
+	listings = _item_listings(registry, integrations, problems)
+	breakdown = dict.fromkeys((*LISTING_FILTERS, "channel"), 0)
 	for integ in integrations:
-		counts = _items_counts_sql(integ, registry.get(integ), tile_filters)
+		counts = _items_counts_sql(integ, registry.get(integ), tile_filters, listings=listings)
+		for key in breakdown:
+			breakdown[key] += counts.get(key, 0)
 		stock_counts["out"] += counts.get("out", 0)
 		stock_counts["low"] += counts.get("low", 0)
+
+	if listings is not None:
+		breakdown["synced_on"] = min(
+			(store["catalog"]["synced_on"] for store in catalog_stores if store.get("catalog")),
+			default=None,
+		)
 
 	return {
 		"providers": [p.as_dict() for p in registry.providers],
@@ -116,6 +126,7 @@ def get_summary(integration: str | None = None, filters: str | None = None) -> d
 			"synced_items": synced,
 			"failed_syncs": failed,
 			"pending": sorted(pending.values(), key=lambda d: -d["count"]),
+			"out_listings": breakdown if listings is not None else None,
 			"stock_out": stock_counts["out"],
 			"stock_low": stock_counts["low"],
 		},
@@ -499,10 +510,50 @@ def _payments_section(registry, integration, search, status, page, page_size, fi
 	}
 
 
+LISTING_FILTERS = {"out_listed": "listed", "out_delisted": "delisted", "out_unknown": "unknown"}
+
+
+def _item_listings(registry, integrations, problems):
+	listings = None
+	for integration in integrations:
+		provider = registry.get(integration)
+		if provider and provider.enabled and provider.adapter and provider.adapter.implements("get_item_listings"):
+			if listings is None:
+				listings = {}
+			listings.update(call_adapter(provider, "get_item_listings", problems, {}))
+	return listings
+
+
+def _listing_fields(listings, name):
+	if listings is None:
+		return {}
+	return listings.get(name, {"listing_status": "unknown"})
+
+
+def _filter_stock(query, status_expr, status, listings):
+	if status in STOCK_ORDER:
+		return query.where(status_expr == status)
+	if status not in LISTING_FILTERS or listings is None:
+		return query
+	query = query.where(status_expr == "out")
+	field = DocType("Ecommerce Item").name
+	target = LISTING_FILTERS[status]
+	if target == "unknown":
+		known = [name for name, row in listings.items() if row["listing_status"] != "unknown"]
+		return query.where(field.notin(known)) if known else query
+	names = [name for name, row in listings.items() if row["listing_status"] == target]
+	return query.where(field.isin(names)) if names else query.where(field.isnull())
+
+
 def _items_section(registry, integration, search, status, page, page_size, filters=None):
 	"""One page of item rows after stock-status filtering; "counts" cover the full unfiltered set."""
 	problems = _warehouse_problems(registry, integration)
 	integrations = _integrations_in_scope(registry, integration)
+	listings = _item_listings(registry, integrations, problems)
+	if listings is not None and status in LISTING_FILTERS:
+		count_key = status
+	else:
+		count_key = status if status in STOCK_ORDER else "all"
 	if len(integrations) == 1:
 		# Single connector: filter, sort and paginate in SQL; cache only compact counts.
 		integ = integrations[0]
@@ -511,9 +562,9 @@ def _items_section(registry, integration, search, status, page, page_size, filte
 		filters = {
 			k: v for k, v in (filters or {}).items() if any(f["key"] == k for f in filter_options)
 		} or None
-		counts = _items_counts_sql(integ, provider, filters, search)
-		rows = _items_rows_sql(integ, provider, search, status, page, page_size, filters)
-		total = counts[status] if status in STOCK_ORDER else counts["all"]
+		counts = _items_counts_sql(integ, provider, filters, search, listings)
+		rows = _items_rows_sql(integ, provider, search, status, page, page_size, filters, listings)
+		total = counts[count_key]
 		columns = _filter_map_columns(provider, "Ecommerce Item")
 		return {
 			"rows": rows,
@@ -528,12 +579,12 @@ def _items_section(registry, integration, search, status, page, page_size, filte
 	# scope) and sort/paginate the union in SQL, so no request loads the whole catalogue.
 	counts = {"all": 0, "in": 0, "low": 0, "out": 0, "na": 0}
 	for integ in integrations:
-		for key, value in _items_counts_sql(integ, registry.get(integ), None, search).items():
-			counts[key] += value
-	rows = _merged_items_rows_sql(registry, integrations, search, status, page, page_size)
+		for key, value in _items_counts_sql(integ, registry.get(integ), None, search, listings).items():
+			counts[key] = counts.get(key, 0) + value
+	rows = _merged_items_rows_sql(registry, integrations, search, status, page, page_size, listings)
 	return {
 		"rows": rows,
-		"total": counts[status] if status in STOCK_ORDER else counts["all"],
+		"total": counts[count_key],
 		"counts": counts,
 		"problems": problems,
 	}
@@ -815,9 +866,23 @@ def _items_base(integration: str, provider, search: str | None, filters: dict[st
 
 
 def _items_counts_sql(
-	integration: str, provider, filters: dict[str, str] | None = None, search: str | None = None
+	integration: str, provider, filters: dict[str, str] | None = None, search: str | None = None, listings=None
 ) -> dict:
 	"""Stock-status counts for one integration (and search); cached as compact totals only."""
+	if listings is not None:
+		# Read the current catalog and ERP stock together, independent of the stock-only cache.
+		query, bins, reorder, item = _items_base(integration, provider, search, filters)
+		status = _items_status_expr(bins, reorder, item)
+		counts = dict.fromkeys(("all", *STOCK_ORDER, *LISTING_FILTERS, "channel"), 0)
+		for name, state in query.select(DocType("Ecommerce Item").name, status).run():
+			counts["all"] += 1
+			counts[state] += 1
+			if state == "out":
+				row = _listing_fields(listings, name)
+				counts["out_" + row["listing_status"]] += 1
+				if row["listing_status"] == "listed" and row.get("is_channel"):
+					counts["channel"] += 1
+		return counts
 	scope = {"filters": filters or {}, "search": (search or "").strip().lower()}
 	digest = hashlib.md5(json.dumps(scope, sort_keys=True).encode()).hexdigest()[:8]
 	# Under CACHE_PREFIX so invalidate_dashboard_cache() drops it after a sync.
@@ -835,14 +900,13 @@ def _items_counts_sql(
 
 
 def _items_rows_sql(
-	integration: str, provider, search, status, page, page_size, filters: dict[str, str] | None = None
+	integration: str, provider, search, status, page, page_size, filters: dict[str, str] | None = None, listings=None
 ) -> list[dict]:
 	"""One page of item rows with filtering, sorting and pagination done in SQL."""
 	ecom = DocType("Ecommerce Item")
 	query, bin_agg, reorder_agg, item = _items_base(integration, provider, search, filters)
 	status_expr = _items_status_expr(bin_agg, reorder_agg, item)
-	if status in STOCK_ORDER:
-		query = query.where(status_expr == status)
+	query = _filter_stock(query, status_expr, status, listings)
 	available = (IfNull(bin_agg.actual, 0) - IfNull(bin_agg.reserved, 0)).as_("available")
 	columns = _filter_map_columns(provider, "Ecommerce Item")
 
@@ -862,7 +926,7 @@ def _items_rows_sql(
 			status_expr.as_("stock_status"),
 			*(ecom[column["key"]].as_(column["key"]) for column in columns),
 		)
-		.orderby(_items_order_expr(status_expr), available, ecom.erpnext_item_code)
+		.orderby(_items_order_expr(status_expr), available, ecom.erpnext_item_code, ecom.name)
 		.limit(page_size)
 		.offset((page - 1) * page_size)
 		.run(as_dict=True)
@@ -887,6 +951,7 @@ def _items_rows_sql(
 			"available": r.available or 0,
 			"reorder_level": r.reorder_level or 0,
 			"stock_status": r.stock_status,
+			**_listing_fields(listings, r.name),
 			"inventory_synced_on": r.inventory_synced_on,
 			"can_push": can_push and bool(r.is_stock_item),
 			"details": [
@@ -904,7 +969,7 @@ def _items_rows_sql(
 
 
 def _merged_items_rows_sql(
-	registry: Registry, integrations: list[str], search, status, page, page_size
+	registry: Registry, integrations: list[str], search, status, page, page_size, listings=None
 ) -> list[dict]:
 	"""One page of item rows across integrations: a UNION ALL of per-integration
 	queries (each scoped to its own warehouses), sorted and paginated in SQL."""
@@ -915,8 +980,7 @@ def _merged_items_rows_sql(
 	for integ in integrations:
 		query, bin_agg, reorder_agg, item = _items_base(integ, registry.get(integ), search)
 		status_expr = _items_status_expr(bin_agg, reorder_agg, item)
-		if status in STOCK_ORDER:
-			query = query.where(status_expr == status)
+		query = _filter_stock(query, status_expr, status, listings)
 		branches.append(
 			query.select(
 				ecom.integration,
@@ -942,7 +1006,7 @@ def _merged_items_rows_sql(
 	rows = (
 		frappe.qb.from_(union)
 		.select("*")
-		.orderby(union.stock_rank, union.available, union.item_code, union.integration)
+		.orderby(union.stock_rank, union.available, union.item_code, union.integration, union.name)
 		.limit(page_size)
 		.offset((page - 1) * page_size)
 		.run(as_dict=True)
@@ -967,6 +1031,7 @@ def _merged_items_rows_sql(
 				"available": r.available or 0,
 				"reorder_level": r.reorder_level or 0,
 				"stock_status": r.stock_status,
+				**_listing_fields(listings, r.name),
 				"inventory_synced_on": r.inventory_synced_on,
 				"can_push": can_push and bool(r.is_stock_item),
 			}

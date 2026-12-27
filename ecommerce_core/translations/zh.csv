@@ -207,3 +207,14 @@ You can sync at most {0} products at a time.,单次最多同步 {0} 个商品。
 Products with every SKU mapped,全部规格已映射的商品款数
 {0}/{1} SKUs mapped,已映射 {0}/{1} 个 SKU
 Catalog pending sync,等待同步商品目录
+Listed,已上架
+Delisted,已下架
+Unknown listing,状态未知
+Listing status,上下架状态
+Channel product,渠道商品
+{0} regular · {1} channel,普通 {0} · 渠道 {1}
+{0} out-of-stock SKUs,{0} 个 SKU 缺货
+Listed & out of stock,缺货且上架
+Delisted & out of stock,缺货且下架
+Out of stock · unknown listing,缺货且状态未知
+Catalog as of,目录同步时间

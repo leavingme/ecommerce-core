@@ -317,6 +317,19 @@ const tiles = computed(() => {
 	const main = pending[0];
 	const extra = pending.slice(1).map((p) => formatMoney(p.amount, p.currency));
 	const pendingCount = pending.reduce((sum, p) => sum + p.count, 0);
+	const listing = t.out_listings;
+	const alertDetails = [];
+	if (listing && t.stock_out) {
+		alertDetails.push({
+			label: __("Listed") + " " + formatCount(listing.out_listed),
+			value: __("{0} regular · {1} channel", [
+				formatCount(listing.out_listed - listing.channel), formatCount(listing.channel),
+			]),
+		});
+		alertDetails.push({ label: __("Delisted"), value: formatCount(listing.out_delisted) });
+		if (listing.out_unknown) alertDetails.push({ label: __("Unknown listing"), value: formatCount(listing.out_unknown) });
+		if (listing.synced_on) alertDetails.push({ label: __("Catalog as of"), value: listing.synced_on.slice(0, 16) });
+	}
 	const alerts = (t.stock_out || 0) + (t.stock_low || 0);
 	return [
 		{
@@ -356,9 +369,10 @@ const tiles = computed(() => {
 			label: __("Inventory alerts"),
 			value: formatCount(alerts),
 			sub: [
-				t.stock_out && __("{0} out-of-stock items", [formatCount(t.stock_out)]),
+				t.stock_out && __("{0} out-of-stock SKUs", [formatCount(t.stock_out)]),
 				t.stock_low && __("{0} low-stock items", [formatCount(t.stock_low)]),
 			].filter(Boolean).join(" · ") || __("No inventory alerts"),
+			details: alertDetails,
 			tone: t.stock_out ? "warning" : "",
 			section: "items",
 			filter: t.stock_out ? "out" : "low",
@@ -425,9 +439,11 @@ const PAYMENTS_TAIL_COLUMNS = [
 	{ key: "status", label: __("Status"), kind: "status" },
 	{ key: "created", label: __("Created on"), kind: "created" },
 ];
+const LISTING_LABELS = { listed: __("Listed"), delisted: __("Delisted"), unknown: __("Unknown listing") };
 const ITEMS_BASE_COLUMNS = [
 	{ key: "item", label: __("Item"), kind: "item" },
 	{ key: "platform", label: __("Platform"), kind: "platform" },
+	{ key: "listing", label: __("Listing status"), kind: "listing" },
 	{ key: "sku", label: "SKU", kind: "sku" },
 ];
 const ITEMS_TAIL_COLUMNS = [
@@ -461,6 +477,15 @@ function sectionCountLabel(key) {
 	if (key === "items") return __("{0} mapped", [formatCount(sectionData(key).counts?.all || total)]);
 	if (key === "logs") return __("{0} jobs", [formatCount(sectionData(key).counts?.all || total)]);
 	return formatCount(total);
+}
+
+function inventoryChips(key, config) {
+	if (key !== "items" || !summary.value?.tiles?.out_listings) return config.chips;
+	const chips = [...config.chips, ["out_listed", __("Listed & out of stock")], ["out_delisted", __("Delisted & out of stock")]];
+	if (sectionData(key).counts?.out_unknown || sectionState[key].status === "out_unknown") {
+		chips.push(["out_unknown", __("Out of stock · unknown listing")]);
+	}
+	return chips;
 }
 
 function chipCount(key, value) {
@@ -754,7 +779,7 @@ function pushStock(name) {
 					<div class="flex flex-wrap items-center gap-2">
 						<div v-if="config.filterType === 'chips'" class="flex flex-wrap gap-1.5">
 							<button
-								v-for="[value, label] in config.chips"
+								v-for="[value, label] in inventoryChips(key, config)"
 								:key="value"
 								type="button"
 								class="rounded-full border px-2.5 py-1 text-xs font-semibold"
@@ -982,6 +1007,12 @@ function pushStock(name) {
 											:title="row.item_name"
 											>{{ row.item_name }}</span
 										>
+									</div>
+									<div v-else-if="col.kind === 'listing'" :title="row.listing_synced_on || ''">
+										<span class="font-semibold" :class="row.listing_status === 'listed' ? (row.stock_status === 'out' ? 'text-red-600' : 'text-green-600') : 'text-ink-gray-6'">
+											{{ LISTING_LABELS[row.listing_status] || "—" }}
+										</span>
+										<span v-if="row.is_channel" class="block text-xs text-ink-gray-6">{{ __("Channel product") }}</span>
 									</div>
 									<a
 										v-else-if="col.kind === 'sku'"
