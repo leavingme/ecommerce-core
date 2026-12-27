@@ -69,3 +69,11 @@ class DashboardAdapter(BaseProviderAdapter):
 		doctype's ``get_erpnext_warehouses()`` is used.
 		"""
 		raise NotImplementedError
+
+	def get_store_overview(self) -> list[dict]:
+		"""Enabled store labels, filter keys and optional full-catalog counts."""
+		raise NotImplementedError
+
+	def get_item_warehouse_scopes(self) -> tuple[str, dict[str, list[str]]]:
+		"""Ecommerce Item store field and warehouses by store for stock reporting."""
+		raise NotImplementedError

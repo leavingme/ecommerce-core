@@ -204,3 +204,6 @@ You can sync at most {0} products at a time.,单次最多同步 {0} 个商品。
 … {0} more products processed,…另有 {0} 个商品已处理
 ✓ {0} — created{1},✓ {0} · 已创建{1}
 ✓ {0} — updated{1},✓ {0} · 已更新{1}
+Products with every SKU mapped,全部规格已映射的商品款数
+{0}/{1} SKUs mapped,已映射 {0}/{1} 个 SKU
+Catalog pending sync,等待同步商品目录

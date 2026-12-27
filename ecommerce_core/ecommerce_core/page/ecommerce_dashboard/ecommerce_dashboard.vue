@@ -300,6 +300,22 @@ function formatCount(value) {
 const tiles = computed(() => {
 	const t = summary.value?.tiles;
 	if (!t) return [];
+	const channels = t.enabled_channels || [];
+	const channelDetails = channels.map(({ label, stores }) => ({
+		label,
+		value: stores.join(" · "),
+	}));
+	const stores = t.catalog_stores || [];
+	const syncedStores = stores.filter((store) => store.catalog);
+	const completeCatalog = stores.length > 0 && stores.length === syncedStores.length;
+	const mappedProducts = syncedStores.reduce((sum, store) => sum + store.catalog.mapped_products, 0);
+	const catalogProducts = syncedStores.reduce((sum, store) => sum + store.catalog.products, 0);
+	const storeDetails = stores.map(({ label, catalog }) => ({
+		label,
+		value: catalog
+			? __("{0}/{1} SKUs mapped", [formatCount(catalog.mapped_skus), formatCount(catalog.skus)])
+			: __("Catalog pending sync"),
+	}));
 	const pending = t.pending || [];
 	const main = pending[0];
 	const extra = pending.slice(1).map((p) => formatMoney(p.amount, p.currency));
@@ -309,10 +325,8 @@ const tiles = computed(() => {
 		{
 			label: __("Integrations enabled"),
 			value: formatCount(t.enabled),
-			sub:
-				t.registered === t.enabled
-					? __("All registered connectors are on")
-					: __("{0} switched off", [t.registered - t.enabled]),
+			sub: t.enabled !== t.registered ? __("{0} switched off", [t.registered - t.enabled]) : "",
+			details: channelDetails,
 			section: "orders",
 		},
 		{
@@ -326,8 +340,11 @@ const tiles = computed(() => {
 		},
 		{
 			label: __("Mapped items"),
-			value: formatCount(t.mapped_items),
-			sub: __("Ecommerce Item records"),
+			value: completeCatalog
+				? `${formatCount(mappedProducts)} / ${formatCount(catalogProducts)}`
+				: formatCount(t.mapped_items),
+			sub: completeCatalog ? __("Products with every SKU mapped") : __("Ecommerce Item records"),
+			details: storeDetails,
 			section: "items",
 			filter: "",
 		},
@@ -690,9 +707,11 @@ function pushStock(name) {
 					>
 						{{ tile.value }}
 					</span>
-					<span class="truncate text-sm text-ink-gray-6" :title="tile.sub">{{
-						tile.sub
-					}}</span>
+					<span v-if="tile.sub" class="text-sm text-ink-gray-6">{{ tile.sub }}</span>
+					<span v-for="detail in tile.details || []" :key="detail.label" class="flex flex-wrap gap-x-2 text-sm">
+						<span class="font-medium text-ink-gray-8">{{ detail.label }}</span>
+						<span v-if="detail.value" class="text-ink-gray-6">{{ detail.value }}</span>
+					</span>
 				</button>
 			</div>
 

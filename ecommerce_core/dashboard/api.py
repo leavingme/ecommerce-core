@@ -10,7 +10,7 @@ from frappe.query_builder import DocType, Order
 from frappe.query_builder.functions import Count, IfNull, Sum
 from frappe.utils import add_days, cint, cstr, now_datetime
 from frappe.utils.nestedset import get_descendants_of
-from pypika import Case
+from pypika import Case, Criterion
 
 from ecommerce_core.dashboard.queries import CACHE_PREFIX, cache_key_for, like_pattern
 from ecommerce_core.dashboard.registry import Provider, Registry, call_adapter, load_registry
@@ -39,12 +39,28 @@ def get_summary(integration: str | None = None, filters: str | None = None) -> d
 	scoped = registry.scoped(integration)
 	problems += [p.problem for p in scoped if p.problem]
 
-	tile_filters = _summary_tile_filters(registry, integration, filters)
+	tile_integration = integration or (scoped[0].integration if len(scoped) == 1 else None)
+	tile_filters = _summary_tile_filters(registry, tile_integration, filters)
+	enabled_channels = []
+	catalog_stores = []
+	for provider in scoped:
+		if not provider.enabled:
+			continue
+		stores = (
+			call_adapter(provider, "get_store_overview", problems, [])
+			if provider.adapter and provider.adapter.implements("get_store_overview")
+			else []
+		)
+		enabled_channels.append({"label": provider.label, "stores": [store["label"] for store in stores]})
+		for store in stores:
+			selected = (tile_filters or {}).get(store.get("filter_key"))
+			if not selected or selected == store["value"]:
+				catalog_stores.append(store)
 
 	integrations = _integrations_in_scope(registry, integration)
 	ecom_item = DocType("Ecommerce Item")
 	item_scope = (ecom_item.integration.isin(integrations)) & (ecom_item.has_variants == 0)
-	item_clause = _tile_filter_clause(registry, integration, tile_filters, "Ecommerce Item", ecom_item)
+	item_clause = _tile_filter_clause(registry, tile_integration, tile_filters, "Ecommerce Item", ecom_item)
 	if item_clause is not None:
 		item_scope = item_scope & item_clause
 	mapped = (
@@ -67,7 +83,7 @@ def get_summary(integration: str | None = None, filters: str | None = None) -> d
 	)
 	if integration:
 		failed_query = failed_query.where(log.integration == integration)
-	log_clause = _tile_filter_clause(registry, integration, tile_filters, "Ecommerce Integration Log", log)
+	log_clause = _tile_filter_clause(registry, tile_integration, tile_filters, "Ecommerce Integration Log", log)
 	if log_clause is not None:
 		failed_query = failed_query.where(log_clause)
 	failed = failed_query.run()[0][0]
@@ -95,6 +111,8 @@ def get_summary(integration: str | None = None, filters: str | None = None) -> d
 			"registered": len(scoped),
 			"enabled": sum(1 for p in scoped if p.enabled),
 			"mapped_items": mapped,
+			"enabled_channels": enabled_channels,
+			"catalog_stores": catalog_stores,
 			"synced_items": synced,
 			"failed_syncs": failed,
 			"pending": sorted(pending.values(), key=lambda d: -d["count"]),
@@ -290,14 +308,18 @@ def _provider_filter_map(provider: Provider | None) -> dict[str, dict[str, str]]
 		return {}
 
 
-def _filter_labels(provider: Provider | None) -> dict[str, str]:
+def _provider_filter_options(provider: Provider | None) -> dict[str, dict]:
 	"""Filter key -> label from the provider's order filter options."""
 	if not provider or not provider.adapter or not provider.adapter.implements("get_order_filter_options"):
 		return {}
 	try:
-		return {o.get("key"): o.get("label") for o in (provider.adapter.get_order_filter_options() or [])}
+		return {o.get("key"): o for o in (provider.adapter.get_order_filter_options() or [])}
 	except Exception:
 		return {}
+
+
+def _filter_labels(provider: Provider | None) -> dict[str, str]:
+	return {key: option.get("label") for key, option in _provider_filter_options(provider).items()}
 
 
 def _filter_map_columns(provider: Provider | None, doctype: str) -> list[dict]:
@@ -350,9 +372,16 @@ def _item_filter_options(integ: str, provider) -> list[dict]:
 			found.append((key, values))
 	if not found:
 		return []
-	labels = _filter_labels(provider)
+	options = _provider_filter_options(provider)
 	return [
-		{"key": key, "label": labels.get(key) or key, "options": [(v, v) for v in values]}
+		{
+			"key": key,
+			"label": options.get(key, {}).get("label") or key,
+			"options": list({
+				**{value: value for value in values},
+				**dict(options.get(key, {}).get("options") or []),
+			}.items()),
+		}
 		for key, values in found
 	]
 
@@ -605,6 +634,10 @@ def _warehouses(provider: Provider | None) -> list[str] | None:
 			return []
 	else:
 		return None
+	return _expand_warehouses(configured)
+
+
+def _expand_warehouses(configured):
 	if not configured:
 		return []
 
@@ -678,13 +711,58 @@ def _items_order_expr(status_expr):
 	)
 
 
+def _stock_scope_for_items(integration, provider, ecom, bin_agg, bin_, reorder_agg, reorder):
+	adapter = provider.adapter if provider else None
+	if adapter and adapter.implements("get_item_warehouse_scopes"):
+		field, configured = adapter.get_item_warehouse_scopes()
+		if not frappe.get_meta("Ecommerce Item").has_field(field):
+			frappe.throw(_("Invalid stock scope field for {0}").format(provider.label))
+
+		store_items = (
+			frappe.qb.from_(ecom)
+			.select(ecom[field].as_("store"), ecom.erpnext_item_code.as_("item_code"))
+			.where(ecom.integration == integration)
+			.distinct()
+		)
+		scopes = {
+			store: _expand_warehouses(warehouses)
+			for store, warehouses in configured.items()
+			if warehouses
+		}
+		bin_scope = Criterion.any(
+			(store_items.store == store) & bin_.warehouse.isin(warehouses)
+			for store, warehouses in scopes.items()
+		)
+		reorder_scope = Criterion.any(
+			(store_items.store == store) & reorder.warehouse.isin(warehouses)
+			for store, warehouses in scopes.items()
+		)
+		bin_agg = (
+			bin_agg.join(store_items).on(store_items.item_code == bin_.item_code)
+			.select(store_items.store).groupby(store_items.store)
+			.where(bin_scope if scopes else bin_.warehouse == "-")
+		)
+		reorder_agg = (
+			reorder_agg.join(store_items).on(store_items.item_code == reorder.parent)
+			.select(store_items.store).groupby(store_items.store)
+			.where(reorder_scope if scopes else reorder.warehouse == "-")
+		)
+		return bin_agg, reorder_agg, field
+
+	warehouses = _warehouses(provider)
+	if warehouses is not None:
+		scope = warehouses or ["-"]
+		bin_agg = bin_agg.where(bin_.warehouse.isin(scope))
+		reorder_agg = reorder_agg.where(reorder.warehouse.isin(scope))
+	return bin_agg, reorder_agg, None
+
+
 def _items_base(integration: str, provider, search: str | None, filters: dict[str, str] | None = None):
 	"""Mapped items joined with their warehouse-scoped stock and reorder level."""
 	ecom = DocType("Ecommerce Item")
 	item = DocType("Item")
 	bin_ = DocType("Bin")
 	reorder = DocType("Item Reorder")
-	warehouses = _warehouses(provider)
 
 	bin_agg = (
 		frappe.qb.from_(bin_)
@@ -701,21 +779,23 @@ def _items_base(integration: str, provider, search: str | None, filters: dict[st
 		.where(reorder.parenttype == "Item")
 		.groupby(reorder.parent)
 	)
-	if warehouses is not None:
-		# None: all warehouses on purpose; []: broken configuration, so no stock is trusted.
-		# An empty isin() renders invalid SQL, so a broken config matches no warehouse.
-		scope = warehouses or ["-"]
-		bin_agg = bin_agg.where(bin_.warehouse.isin(scope))
-		reorder_agg = reorder_agg.where(reorder.warehouse.isin(scope))
+	bin_agg, reorder_agg, store_field = _stock_scope_for_items(
+		integration, provider, ecom, bin_agg, bin_, reorder_agg, reorder,
+	)
+	bin_join = bin_agg.item_code == ecom.erpnext_item_code
+	reorder_join = reorder_agg.parent == ecom.erpnext_item_code
+	if store_field:
+		bin_join &= bin_agg.store == ecom[store_field]
+		reorder_join &= reorder_agg.store == ecom[store_field]
 
 	query = (
 		frappe.qb.from_(ecom)
 		.left_join(item)
 		.on(item.name == ecom.erpnext_item_code)
 		.left_join(bin_agg)
-		.on(bin_agg.item_code == ecom.erpnext_item_code)
+		.on(bin_join)
 		.left_join(reorder_agg)
-		.on(reorder_agg.parent == ecom.erpnext_item_code)
+		.on(reorder_join)
 		.where((ecom.integration == integration) & (ecom.has_variants == 0))
 	)
 	field_map = _provider_filter_map(provider)
@@ -788,6 +868,7 @@ def _items_rows_sql(
 		.run(as_dict=True)
 	)
 	can_push = bool(provider and provider.enabled and provider.adapter.implements("push_inventory"))
+	detail_labels = {key: dict(row.get("options") or []) for key, row in _provider_filter_options(provider).items()}
 	return [
 		{
 			"name": r.name,
@@ -804,7 +885,7 @@ def _items_rows_sql(
 			"inventory_synced_on": r.inventory_synced_on,
 			"can_push": can_push and bool(r.is_stock_item),
 			"details": [
-				{"key": c["key"], "label": c["label"], "value": r.get(c["key"])}
+				{"key": c["key"], "label": c["label"], "value": detail_labels.get(c["key"], {}).get(r.get(c["key"]), r.get(c["key"]))}
 				for c in columns
 				if r.get(c["key"]) not in (None, "")
 			],
