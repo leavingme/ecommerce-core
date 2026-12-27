@@ -1,0 +1,60 @@
+{
+ "autoname": "field:store",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "store",
+  "seller_id",
+  "synced_on",
+  "skus_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "store",
+   "label": "电商店铺",
+   "fieldtype": "Link",
+   "options": "Ecommerce Store",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "seller_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "平台店铺 ID",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "synced_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "目录同步时间",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "skus_json",
+   "fieldtype": "Long Text",
+   "label": "商品目录",
+   "read_only": 1,
+   "reqd": 1,
+   "hidden": 1
+  }
+ ],
+ "module": "Ecommerce Core",
+ "name": "Ecommerce Store Catalog",
+ "permissions": [
+  {
+   "read": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "store",
+ "modified": "2026-12-27 13:00:00.000000"
+}

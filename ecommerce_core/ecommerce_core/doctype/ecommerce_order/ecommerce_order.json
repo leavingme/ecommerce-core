@@ -1,0 +1,163 @@
+{
+ "doctype": "DocType",
+ "name": "Ecommerce Order",
+ "module": "Ecommerce Core",
+ "owner": "Administrator",
+ "modified": "2026-12-27 13:00:00.000000",
+ "sort_field": "order_date",
+ "sort_order": "DESC",
+ "search_fields": "order_id,store,sales_order,waybill_no",
+ "field_order": [
+  "order_id",
+  "store",
+  "seller_id",
+  "platform_status",
+  "review_status",
+  "order_date",
+  "warehouse",
+  "buyer_paid",
+  "merchant_receivable",
+  "sales_order",
+  "order_lines",
+  "items_json",
+  "shipping_section",
+  "delivery_note",
+  "shipping_status",
+  "carrier_code",
+  "waybill_no",
+  "shipping_confirmed_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "order_id",
+   "fieldtype": "Data",
+   "label": "平台订单号",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "store",
+   "label": "电商店铺",
+   "fieldtype": "Link",
+   "options": "Ecommerce Store",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "seller_id",
+   "fieldtype": "Data",
+   "label": "平台店铺 ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "platform_status",
+   "fieldtype": "Int",
+   "label": "平台订单状态码",
+   "read_only": 1
+  },
+  {
+   "fieldname": "review_status",
+   "fieldtype": "Data",
+   "label": "处理状态",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "order_date",
+   "fieldtype": "Date",
+   "label": "下单日期",
+   "read_only": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "ERP 履约仓",
+   "read_only": 1,
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "buyer_paid",
+   "fieldtype": "Currency",
+   "label": "买家实付 (CNY)",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "merchant_receivable",
+   "fieldtype": "Currency",
+   "label": "平台返回商家应收 (CNY)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "ERP 销售订单",
+   "read_only": 1,
+   "options": "Sales Order",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "items_json",
+   "fieldtype": "Code",
+   "label": "商品与核对信息",
+   "read_only": 1,
+   "options": "JSON",
+   "hidden": 1
+  },
+  {
+   "fieldname": "shipping_section",
+   "fieldtype": "Section Break",
+   "label": "销售出库与运单回传"
+  },
+  {
+   "fieldname": "delivery_note",
+   "fieldtype": "Link",
+   "label": "ERP 销售出库单",
+   "options": "Delivery Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shipping_status",
+   "fieldtype": "Data",
+   "label": "运单回传状态",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "carrier_code",
+   "fieldtype": "Data",
+   "label": "平台承运商编码",
+   "read_only": 1
+  },
+  {
+   "fieldname": "waybill_no",
+   "fieldtype": "Data",
+   "label": "运单号",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shipping_confirmed_at",
+   "fieldtype": "Datetime",
+   "label": "平台确认时间",
+   "read_only": 1
+  },
+  {
+   "fieldname": "order_lines",
+   "fieldtype": "HTML",
+   "label": "商品明细"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1
+  }
+ ],
+ "title_field": "order_id",
+ "autoname": "format:{seller_id}-{order_id}"
+}
