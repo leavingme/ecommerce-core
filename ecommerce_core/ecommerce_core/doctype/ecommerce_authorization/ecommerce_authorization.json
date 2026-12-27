@@ -1,0 +1,75 @@
+{
+ "doctype": "DocType",
+ "name": "Ecommerce Authorization",
+ "module": "Ecommerce Core",
+ "engine": "InnoDB",
+ "modified": "2026-12-27 11:00:00.000000",
+ "autoname": "field:store",
+ "title_field": "shop_name",
+ "show_title_field_in_link": 1,
+ "field_order": [
+  "store",
+  "shop_name",
+  "platform",
+  "seller_id",
+  "expires_at",
+  "access_expires_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "store",
+   "fieldtype": "Link",
+   "label": "电商店铺",
+   "options": "Ecommerce Store",
+   "unique": 1,
+   "in_list_view": 1,
+   "set_only_once": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "shop_name",
+   "fieldtype": "Data",
+   "label": "授权店铺名称",
+   "read_only": 1
+  },
+  {
+   "fieldname": "platform",
+   "fieldtype": "Link",
+   "label": "电商平台",
+   "options": "Ecommerce Platform",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "seller_id",
+   "fieldtype": "Data",
+   "label": "平台店铺 ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expires_at",
+   "fieldtype": "Datetime",
+   "label": "授权到期时间",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "access_expires_at",
+   "fieldtype": "Datetime",
+   "label": "访问令牌到期时间",
+   "read_only": 1,
+   "description": "访问令牌在调用接口时按需刷新。"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0
+  }
+ ],
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

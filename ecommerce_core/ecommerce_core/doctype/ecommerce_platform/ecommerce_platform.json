@@ -1,0 +1,82 @@
+{
+ "doctype": "DocType",
+ "name": "Ecommerce Platform",
+ "module": "Ecommerce Core",
+ "engine": "InnoDB",
+ "modified": "2026-12-27 11:00:00.000000",
+ "autoname": "field:platform_code",
+ "title_field": "platform_name",
+ "show_title_field_in_link": 1,
+ "field_order": [
+  "platform_name",
+  "platform_code",
+  "enabled",
+  "app_id",
+  "app_secret",
+  "callback_url",
+  "default_seller_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "platform_name",
+   "fieldtype": "Data",
+   "label": "平台名称",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "platform_code",
+   "fieldtype": "Data",
+   "label": "平台编码",
+   "unique": 1,
+   "set_only_once": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "启用",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "app_id",
+   "fieldtype": "Data",
+   "label": "应用 ID",
+   "set_only_once": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "app_secret",
+   "fieldtype": "Password",
+   "label": "应用密钥",
+   "print_hide": 1,
+   "no_copy": 1,
+   "description": "已按站点密钥加密。仅在平台更换密钥时更新。"
+  },
+  {
+   "fieldname": "callback_url",
+   "fieldtype": "Data",
+   "label": "授权回调地址",
+   "read_only": 1
+  },
+  {
+   "fieldname": "default_seller_id",
+   "fieldtype": "Data",
+   "label": "默认店铺 ID",
+   "read_only": 1,
+   "description": "仅用于兼容未指定店铺的历史入口。"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 0
+  }
+ ],
+ "track_changes": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

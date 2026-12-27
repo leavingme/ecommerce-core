@@ -48,6 +48,42 @@
    "icon": "package",
    "indent": 0,
    "keep_closed": 0,
+   "label": "Ecommerce Platform",
+   "link_to": "Ecommerce Platform",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "package",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Ecommerce Store",
+   "link_to": "Ecommerce Store",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "package",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Ecommerce Authorization",
+   "link_to": "Ecommerce Authorization",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 0,
+   "collapsible": 1,
+   "icon": "package",
+   "indent": 0,
+   "keep_closed": 0,
    "label": "Ecommerce Item",
    "link_to": "Ecommerce Item",
    "link_type": "DocType",
@@ -67,7 +103,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-07-11 00:00:00.000000",
+ "modified": "2026-12-27 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Ecommerce Core",
  "name": "Ecommerce Core",

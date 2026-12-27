@@ -1,0 +1,97 @@
+{
+ "doctype": "DocType",
+ "name": "Ecommerce Store",
+ "module": "Ecommerce Core",
+ "engine": "InnoDB",
+ "modified": "2026-12-27 11:00:00.000000",
+ "autoname": "format:{platform}-{seller_id}",
+ "title_field": "shop_name",
+ "show_title_field_in_link": 1,
+ "field_order": [
+  "shop_name",
+  "platform",
+  "seller_id",
+  "enabled",
+  "fulfillment",
+  "company",
+  "channel_customer",
+  "bonded_warehouse",
+  "self_ship_warehouse"
+ ],
+ "fields": [
+  {
+   "fieldname": "shop_name",
+   "fieldtype": "Data",
+   "label": "店铺名称",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "platform",
+   "fieldtype": "Link",
+   "label": "电商平台",
+   "options": "Ecommerce Platform",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "set_only_once": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "seller_id",
+   "fieldtype": "Data",
+   "label": "平台店铺 ID",
+   "set_only_once": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "启用",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "fulfillment",
+   "fieldtype": "Section Break",
+   "label": "订单与履约"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "销售公司",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "channel_customer",
+   "fieldtype": "Link",
+   "label": "渠道客户",
+   "options": "Customer",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bonded_warehouse",
+   "fieldtype": "Link",
+   "label": "保税履约仓",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "self_ship_warehouse",
+   "fieldtype": "Link",
+   "label": "自主发货仓",
+   "options": "Warehouse"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "track_changes": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}
