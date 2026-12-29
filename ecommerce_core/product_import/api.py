@@ -36,14 +36,14 @@ from ecommerce_core.utils.integration_log import create_integration_log
 @frappe.whitelist(methods=["GET"])
 def get_providers() -> list[dict]:
 	"""Registered Product Sync providers for the page's provider selector."""
-	frappe.only_for("System Manager")
+	frappe.only_for(("System Manager", "电商运营"))
 	return [provider.as_dict() for provider in get_registered_providers()]
 
 
 @frappe.whitelist(methods=["GET"])
 def get_provider_diagnostics() -> list[dict]:
 	"""Hook entries that were rejected at load time, with the reason."""
-	frappe.only_for("System Manager")
+	frappe.only_for(("System Manager", "电商运营"))
 	return get_rejected_providers()
 
 
@@ -57,7 +57,7 @@ def get_products(
 	account: str | None = None,
 ) -> dict:
 	"""One page of provider products, enriched with generic sync status."""
-	frappe.only_for("System Manager")
+	frappe.only_for(("System Manager", "电商运营"))
 	limit = cint(limit) or DEFAULT_PAGE_SIZE
 	limit = min(max(limit, 1), MAX_PAGE_SIZE)
 	if sync_filter and sync_filter not in SYNC_FILTERS:
@@ -483,8 +483,8 @@ def _resolve_account(provider: ProductImportProvider, account: str | None) -> st
 
 
 def _get_provider(integration: str) -> ProductImportProvider:
-	"""Resolve an integration name to its registered provider (System Manager only)."""
-	frappe.only_for("System Manager")
+	"""Resolve an integration name to its registered provider."""
+	frappe.only_for(("System Manager", "电商运营"))
 	return get_provider(integration)
 
 

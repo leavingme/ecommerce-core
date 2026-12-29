@@ -1,4 +1,4 @@
-"""Whitelisted endpoints behind the Ecommerce Dashboard page (System Manager only)."""
+"""Whitelisted endpoints behind the Ecommerce Dashboard page."""
 
 import hashlib
 import json
@@ -31,7 +31,7 @@ STOCK_ORDER = {"out": 0, "low": 1, "in": 2, "na": 3}
 @frappe.whitelist(methods=["GET"])
 def get_summary(integration: str | None = None, filters: str | None = None) -> dict:
 	"""Provider tabs, stat tiles and adapter problems for the selected view."""
-	frappe.only_for("System Manager")
+	frappe.only_for(("System Manager", "电商运营"))
 	registry = load_registry()
 	integration = integration or None
 	problems = list(registry.problems)
@@ -144,7 +144,7 @@ def get_section(
 	filters: str | None = None,
 ) -> dict:
 	"""One paginated widget: orders, payments, items or logs."""
-	frappe.only_for("System Manager")
+	frappe.only_for(("System Manager", "电商运营"))
 	page = max(1, cint(page))
 	page_size = min(max(1, cint(page_size)), MAX_PAGE_SIZE)
 	integration = integration or None
@@ -165,7 +165,7 @@ def get_section(
 @frappe.whitelist(methods=["POST"])
 def push_stock(ecommerce_item: str) -> str:
 	"""Ask the item's connector to push its current stock."""
-	frappe.only_for("System Manager")
+	frappe.only_for(("System Manager", "电商运营"))
 	integration = frappe.db.get_value("Ecommerce Item", ecommerce_item, "integration")
 	if not integration:
 		frappe.throw(_("Ecommerce Item {0} not found").format(ecommerce_item))
